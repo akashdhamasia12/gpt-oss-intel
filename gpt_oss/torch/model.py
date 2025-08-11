@@ -389,7 +389,7 @@ class Transformer(torch.nn.Module):
 
     @staticmethod
     def from_checkpoint(
-        path: str, device: str | torch.device = "cuda"
+        path: str, device: str | torch.device = "xpu"
     ) -> "Transformer":
         if not isinstance(device, torch.device):
             device = torch.device(device)
@@ -433,7 +433,8 @@ class Transformer(torch.nn.Module):
                     * per_rank_intermediate_size,
                 ]
             try:
-                param.data.copy_(loaded_tensor)
+                # param.data.copy_(loaded_tensor)
+                param.data.copy_(loaded_tensor.to(param.device, dtype=param.dtype))
             except:
                 print(f"{name=} {param.data.shape=} {loaded_tensor.shape=}")
                 raise
@@ -454,6 +455,8 @@ class TokenGenerator:
                  temperature: float = 1.0,
                  max_tokens: int = 0,
                  return_logprobs: bool = False):
+        if max_tokens is None:
+            max_tokens = 0
         tokens = list(prompt_tokens)
         num_generated_tokens = 0
         while max_tokens == 0 or num_generated_tokens < max_tokens:

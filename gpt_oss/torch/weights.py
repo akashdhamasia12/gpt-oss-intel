@@ -32,7 +32,8 @@ class Checkpoint:
             if device.index is None
             else device.type + ":" + str(device.index)
         )
-        self.device_str = device_str
+        # self.device_str = device_str
+        self.device_str = "cpu"
 
         # Read from all files ending with .safetensors in the checkpoint directory
         safetensor_files = [

@@ -4,7 +4,9 @@
 # torchrun --nproc-per-node=4 -m gpt_oss.generate -p "why did the chicken cross the road?" model/
 
 import argparse
-
+import torch
+import intel_extension_for_pytorch  # <-- add
+import oneccl_bindings_for_pytorch  # <-- add
 from gpt_oss.tokenizer import get_tokenizer
 
 
@@ -29,12 +31,15 @@ def main(args):
     tokenizer = get_tokenizer()
     tokens = tokenizer.encode(args.prompt)
     max_tokens = None if args.limit == 0 else args.limit
+    torch.xpu.empty_cache()
     for token, logprob in generator.generate(tokens, stop_tokens=[tokenizer.eot_token], temperature=args.temperature, max_tokens=max_tokens, return_logprobs=True):
         tokens.append(token)
         decoded_token = tokenizer.decode([token])
         print(
             f"Generated token: {repr(decoded_token)}, logprob: {logprob}"
         )
+        torch.xpu.empty_cache()
+
 
 
 if __name__ == "__main__":
